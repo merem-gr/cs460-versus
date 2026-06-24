@@ -1,0 +1,145 @@
+<!doctype html>
+<link rel="stylesheet" href="/static/style.css" />
+
+{% if message %}
+<h2>{{message}}</h2>
+{% endif %}
+
+<!-- bracket = (bracket_id, title, description, status, entrant_count, host_username) -->
+<title>{{bracket[1]}}</title>
+
+<h1>{{bracket[1]}}</h1>
+
+<p>
+  Host: <a href="/user/{{bracket[5]}}">{{bracket[5]}}</a> | Entrants:
+  {{bracket[4]}} | Status: <b>{{bracket[3]}}</b>
+</p>
+
+{% if bracket[2] %}
+<p>{{bracket[2]}}</p>
+{% endif %} {% if bracket[3] == 'completed' %}
+<p>
+  <b>🏆 <a href="/champion/{{bracket[0]}}">See champion path</a></b>
+</p>
+{% endif %} {% if is_host and bracket[3] == 'predictions_open' %}
+<form method="post" action="/start_round/{{bracket[0]}}">
+  <input type="submit" value="Start Round 1" />
+</form>
+{% endif %} {% if is_host and bracket[3].startswith('round_') %}
+<form method="post" action="/close_round/{{bracket[0]}}">
+  <input type="submit" value="Close current round" />
+</form>
+{% endif %}
+
+<!-- matchup = (matchup_id, round, slot, name_a, name_b, winner_name, votes_a, votes_b, entrant_a_id, entrant_b_id) -->
+<h3>Matchups</h3>
+
+{% if bracket[3] == 'predictions_open' %}
+<form method="post" action="/predict/{{bracket[0]}}">
+  {% endif %}
+
+  <table border="1" cellpadding="4">
+    <tr>
+      <th>Round</th>
+      <th>Slot</th>
+      <th>Entrant A</th>
+      <th>Votes A</th>
+      <th>Votes B</th>
+      <th>Entrant B</th>
+      <th>Winner</th>
+      {% if bracket[3] == 'predictions_open' %}
+      <th>Pick</th>
+      {% endif %} {% if bracket[3].startswith('round_') %}
+      <th>Vote</th>
+      {% endif %}
+    </tr>
+    {% for m in matchups %}
+    <tr>
+      <td>{{m[1]}}</td>
+      <td>{{m[2]}}</td>
+      <td>{% if m[3] %}{{m[3]}}{% else %}(TBD){% endif %}</td>
+      <td>{{m[6]}}</td>
+      <td>{{m[7]}}</td>
+      <td>{% if m[4] %}{{m[4]}}{% else %}(TBD){% endif %}</td>
+      <td>{% if m[5] %}{{m[5]}}{% else %}-{% endif %}</td>
+
+      {% if bracket[3] == 'predictions_open' and m[1] == 1 %}
+      <td>
+        {% if m[3] and m[4] %} {% set picked = user_predictions.get(m[0]) %}
+        <label>
+          {% if picked == m[8] %}
+          <input type="radio" name="pick_{{m[0]}}" value="{{m[8]}}" checked />
+          {% else %}
+          <input type="radio" name="pick_{{m[0]}}" value="{{m[8]}}" />
+          {% endif %} {{m[3]}}
+        </label>
+        <label>
+          {% if picked == m[9] %}
+          <input type="radio" name="pick_{{m[0]}}" value="{{m[9]}}" checked />
+          {% else %}
+          <input type="radio" name="pick_{{m[0]}}" value="{{m[9]}}" />
+          {% endif %} {{m[4]}}
+        </label>
+        {% if picked %}
+        <i style="color: green">checkmark saved</i>
+        {% endif %} {% endif %}
+      </td>
+      {% elif bracket[3] == 'predictions_open' %}
+      <td></td>
+      {% endif %} {% if bracket[3].startswith('round_') and m[1] ==
+      bracket[3].split('_')[1]|int %}
+      <td>
+        {% if m[3] and m[4] %}
+        <form method="post" action="/vote/{{m[0]}}">
+          <input type="hidden" name="entrant_id" value="{{m[8]}}" />
+          <input type="hidden" name="side" value="a" />
+          <input type="submit" value="{{m[3]}}" />
+        </form>
+        <form method="post" action="/vote/{{m[0]}}">
+          <input type="hidden" name="entrant_id" value="{{m[9]}}" />
+          <input type="hidden" name="side" value="b" />
+          <input type="submit" value="{{m[4]}}" />
+        </form>
+        {% endif %}
+      </td>
+      {% elif bracket[3].startswith('round_') %}
+      <td></td>
+      {% endif %}
+    </tr>
+
+    {% if m[1] == 1 %} {% set clist = comments.get(m[0], []) %} {% if clist %}
+    <tr>
+      <td colspan="9">
+        {% for c in clist %}
+        <small><b>{{c[1]}}</b>: {{c[2]}} <i>({{c[3]}})</i></small
+        ><br />
+        {% endfor %}
+      </td>
+    </tr>
+    {% endif %}
+    <tr>
+      <td colspan="9">
+        <form method="post" action="/comment/{{m[0]}}">
+          <input
+            type="text"
+            name="body"
+            placeholder="Leave a comment..."
+            size="40"
+          />
+          <input type="submit" value="Post" />
+        </form>
+      </td>
+    </tr>
+    {% endif %} {% endfor %}
+  </table>
+
+  {% if bracket[3] == 'predictions_open' %}
+  <br /><input type="submit" value="Submit predictions" />
+</form>
+{% endif %}
+
+<br />
+<ul>
+  <li><a href="/browse">Browse brackets</a></li>
+  <li><a href="/">Home</a></li>
+</ul>

@@ -1,0 +1,61 @@
+<!doctype html>
+<title>{{user_row[1]}}</title>
+<link rel="stylesheet" href="/static/style.css" />
+
+<h1>{{user_row[1]}}</h1>
+{% if user_row[2] %}
+<p>{{user_row[2]}}</p>
+{% endif %}
+<p><small>Joined: {{user_row[3]}}</small></p>
+
+<h3>Stats</h3>
+<p>
+  Predictions: {{stats[0] or 0}} | Points: {{stats[1] or 0}} | Correct:
+  {{stats[2] or 0}}
+</p>
+
+{% if achievements %}
+<h3>Achievements</h3>
+<ul>
+  {% for a in achievements %}
+  <li><b>{{a[0]}}</b> — {{a[1]}}</li>
+  {% endfor %}
+</ul>
+{% endif %} {% if hosted %}
+<h3>Hosted Brackets</h3>
+<ul>
+  {% for b in hosted %}
+  <li><a href="/bracket{{b[0]}}">{{b[1]}}</a> ({{b[2]}})</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<h3>Followers ({{followers|length}})</h3>
+<ul>
+  {% for f in followers %}
+  <li><a href="/user/{{f[0]}}">{{f[0]}}</a></li>
+  {% endfor %}
+</ul>
+
+<h3>Following ({{following|length}})</h3>
+<ul>
+  {% for f in following %}
+  <li><a href="/user/{{f[0]}}">{{f[0]}}</a></li>
+  {% endfor %}
+</ul>
+
+{% if current_user.is_authenticated and current_user.id != user_row[1] %} {% if
+is_following %}
+<form method="post" action="/unfollow/{{user_row[1]}}">
+  <input type="submit" value="Unfollow" />
+</form>
+{% else %}
+<form method="post" action="/follow/{{user_row[1]}}">
+  <input type="submit" value="Follow" />
+</form>
+{% endif %} {% endif %}
+
+<br />
+<ul>
+  <li><a href="/">Home</a></li>
+</ul>

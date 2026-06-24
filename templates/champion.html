@@ -1,0 +1,32 @@
+<!doctype html>
+<title>Champion Path</title>
+<link rel="stylesheet" href="/static/style.css" />
+
+<h1>Champion Path</h1>
+
+{% if path_rows %}
+<table border="1" cellpadding="4">
+  <tr>
+    <th>Round</th>
+    <th>Entrant A</th>
+    <th>Entrant B</th>
+    <th>Winner</th>
+  </tr>
+  {% for r in path_rows %}
+  <tr>
+    <td>{{r[1]}}</td>
+    <td>{% if r[6] %}{{r[6]}}{% else %}(TBD){% endif %}</td>
+    <td>{% if r[7] %}{{r[7]}}{% else %}(TBD){% endif %}</td>
+    <td><b>{{r[8]}}</b></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No path found.</p>
+{% endif %}
+
+<br />
+<ul>
+  <li><a href="/bracket{{bracket_id}}">Back to bracket</a></li>
+  <li><a href="/">Home</a></li>
+</ul>
